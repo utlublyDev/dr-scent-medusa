@@ -160,6 +160,19 @@ for (const [name, channel] of Object.entries(channels)) {
 }
 ok(`publishable keys ready: ${Object.keys(keys).length}`)
 
+// tidy: exactly one key per channel — remove the seeded default and the Phase 0 scratch key
+const expectedTitles = new Set(CHANNELS.map((c) => `${c.name} — publishable key`))
+const allKeys = (await must("GET", "/admin/api-keys?limit=100&type=publishable", { token })).api_keys ?? []
+for (const k of allKeys) {
+  if (!expectedTitles.has(k.title)) {
+    // a publishable key must be revoked before it can be deleted
+    await j("POST", `/admin/api-keys/${k.id}/revoke`, { token })
+    const del = await j("DELETE", `/admin/api-keys/${k.id}`, { token })
+    if (del.ok) note(`removed stale key "${k.title}"`)
+    else note(`could not remove stale key "${k.title}" (${del.status} ${String(del.text).slice(0, 120)})`)
+  }
+}
+
 // ---------- verification ----------
 console.log(`\n${"-".repeat(60)}\nVERIFICATION\n${"-".repeat(60)}`)
 
