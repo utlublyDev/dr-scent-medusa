@@ -109,7 +109,7 @@ if (!option) {
       provider_id: "manual_manual",
       price_type: "flat",
       type: { label: "Standard", description: "3–5 business days", code: "standard" },
-      prices: [{ currency_code: "aed", amount: 2500 }],
+      prices: [{ currency_code: "aed", amount: 25 }],
       rules: [{ attribute: "enabled_in_store", operator: "eq", value: "true" }],
     },
   })).shipping_option
